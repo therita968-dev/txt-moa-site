@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOA ARCHIVE ✕ TXT｜TOMORROW X TOGETHER 應援手帳</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            iceBg: '#F4F9FF',
+            skyMist: '#E0F2FE',
+            skyBorder: '#BAE6FD',
+            skyMain: '#7DD3FC',
+            ocean: '#38BDF8',
+            navy: '#1E3A5F',
+            slateBlue: '#64748B',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Quicksand"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 6px 20px -4px rgba(56, 189, 248, 0.22)',
+            'card': '0 4px 12px rgba(30, 58, 95, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #F4F9FF;
+      color: #1E3A5F;
+      -webkit-tap-highlight-color: transparent;
+      background-image: radial-gradient(#BAE6FD 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    .ticket-stub {
+      position: relative;
+      background: #FFFFFF;
+      border: 1.5px solid #BAE6FD;
+      border-radius: 1rem;
+    }
+    .ticket-divider {
+      position: relative;
+      border-top: 2px dashed #BAE6FD;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      width: 18px;
+      height: 18px;
+      background-color: #F4F9FF;
+      border: 1.5px solid #BAE6FD;
+      border-radius: 9999px;
+    }
+    .ticket-divider::before {
+      left: -10px;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      transform: rotate(45deg);
+    }
+    .ticket-divider::after {
+      right: -10px;
+      border-right-color: transparent;
+      border-top-color: transparent;
+      transform: rotate(45deg);
+    }
+
+    .polaroid {
+      background: #FFFFFF;
+      padding: 10px 10px 18px 10px;
+      border: 1.5px solid #BAE6FD;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(30, 58, 95, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .polaroid:hover {
+      transform: translateY(-3px) rotate(0.8deg);
+      box-shadow: 0 10px 22px rgba(56, 189, 248, 0.25);
+    }
+
+    .flip-card { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar-1 { animation: eqBar 0.7s infinite ease-in-out; }
+    .eq-bar-2 { animation: eqBar 0.5s infinite ease-in-out 0.15s; }
+    .eq-bar-3 { animation: eqBar 0.8s infinite ease-in-out 0.3s; }
+
+    .tab-panel { animation: fadeSlideUp 0.28s ease-out; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans pb-24 md:pb-12">
+
+  <!-- 本機 CROWN 音檔/影片選擇器（本機雙擊開啟時備援使用） -->
+  <input type="file" id="crown-file-input" accept="audio/*,video/*" class="hidden" onchange="handleCrownFileUpload(event)" />
+  <video id="local-crown-player" class="hidden" loop playsinline></video>
+
+  <!-- 隱藏的 YouTube 出道曲 CROWN 播放器 -->
+  <div class="fixed -left-[9999px] -top-[9999px] w-1 h-1 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div id="yt-crown-player"></div>
+  </div>
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="sticky top-0 z-40 bg-iceBg/90 backdrop-blur-md border-b border-skyBorder">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-9 h-9 rounded-full bg-skyMain flex items-center justify-center shadow-sm border border-ocean/40">
+          <span class="font-display font-black text-sm text-navy">✕</span>
+        </div>
+        <div>
+          <h1 id="header-site-title" class="font-display font-bold text-lg tracking-wide text-navy leading-none">MOA ARCHIVE ✕ TXT</h1>
+          <p class="text-[11px] text-slateBlue mt-0.5">TOMORROW X TOGETHER 應援與入坑手帳</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 bg-white/85 p-1.5 rounded-full border border-skyBorder shadow-card">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all">首頁</button>
+        <button onclick="switchTab('guide')" data-tab="guide" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all">安利指南</button>
+        <button onclick="switchTab('events')" data-tab="events" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all">應援跑場</button>
+        <button onclick="switchTab('photocards')" data-tab="photocards" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all">小卡圖鑑</button>
+        <button onclick="switchTab('footprint')" data-tab="footprint" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold transition-all">MOA足跡</button>
+      </nav>
+    </div>
+
+    <!-- 音樂播放中迷你提示條 -->
+    <div id="music-status-bar" class="hidden bg-gradient-to-r from-skyMain/90 to-skyMist border-t border-skyBorder px-4 py-1.5">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-navy">
+        <div class="flex items-center gap-2">
+          <div class="flex items-end gap-0.5 h-3.5 w-4">
+            <span class="w-1 bg-navy rounded-full eq-bar-1"></span>
+            <span class="w-1 bg-navy rounded-full eq-bar-2"></span>
+            <span class="w-1 bg-navy rounded-full eq-bar-3"></span>
+          </div>
+          <span>正在播放出道曲：TXT - 어느날 머리에서 뿔이 자랐다 (CROWN)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="document.getElementById('crown-file-input').click()" class="px-2.5 py-0.5 rounded-full bg-white/80 hover:bg-white text-[11px] font-bold text-sky-700 shadow-sm">
+            切換本機音檔/MV
+          </button>
+          <button onclick="toggleCrownMusic()" class="px-2.5 py-0.5 rounded-full bg-white/95 hover:bg-white text-[11px] font-black text-navy shadow-sm">
+            暫停音樂
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容容器 ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-5">
+
+    <!-- ---------------------------------------------------- -->
+    <!-- 分頁 1：首頁 (HOME)                                   -->
+    <!-- ---------------------------------------------------- -->
+    <section id="tab-home" class="tab-panel space-y-6">
+
+      <!-- 主視覺 Hero Banner（讀取 images/txt-group-1.jpg） -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#BAE6FD] via-[#E0F2FE] to-[#FFFFFF] border-2 border-skyBorder p-6 md:p-8 shadow-soft">
+        <div class="absolute -right-6 -top-6 w-36 h-36 rounded-full bg-skyMain/40 blur-xl"></div>
+        <div class="absolute right-8 bottom-4 text-5xl opacity-25 select-none">🩵✨</div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
+          <!-- 左邊：TXT 團體照拍立得（點擊播放/暫停出道曲 CROWN） -->
+          <div class="relative shrink-0">
+            <div onclick="toggleCrownMusic()" title="點擊照片播放/暫停出道曲 CROWN"
+                 class="polaroid w-44 sm:w-48 cursor-pointer rotate-[-2deg] group relative">
+              <div class="relative w-full aspect-[4/5] rounded-lg overflow-hidden bg-gradient-to-tr from-sky-200 to-blue-100 border border-skyBorder">
+                <img id="hero-group-img" src="images/txt-group-1.jpg" alt="TOMORROW X TOGETHER 團體照"
+                     onload="this.classList.remove('hidden'); document.getElementById('hero-group-fallback').classList.add('hidden');"
+                     onerror="this.classList.add('hidden'); document.getElementById('hero-group-fallback').classList.remove('hidden');"
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+
+                <div id="hero-group-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-sky-100 via-blue-100 to-indigo-100">
+                  <span class="text-4xl mb-1.5">🩵</span>
+                  <p class="font-display font-black text-xs text-navy">TXT 團體照</p>
+                  <p class="text-[10px] text-slateBlue mt-0.5">images/txt-group-1.jpg</p>
+                </div>
+
+                <div id="hero-music-overlay" class="absolute inset-0 bg-navy/25 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white p-2 text-center">
+                  <div class="w-10 h-10 rounded-full bg-white/95 text-navy flex items-center justify-center shadow-md mb-1">
+                    <i id="hero-play-icon" data-lucide="play" class="w-5 h-5 fill-navy ml-0.5"></i>
+                  </div>
+                  <span id="hero-play-label" class="text-[11px] font-black drop-shadow">點我聽 CROWN</span>
+                </div>
+              </div>
+
+              <div class="mt-2 flex items-center justify-between px-1">
+                <p id="hero-polaroid-caption" class="font-display font-bold text-xs text-navy">BLUE HOUR 5:53</p>
+                <span id="hero-music-badge" class="inline-flex items-center gap-1 text-[10px] font-bold text-sky-600 bg-skyMist px-2 py-0.5 rounded-full">
+                  <i data-lucide="music" class="w-2.5 h-2.5"></i> CROWN
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center md:text-left space-y-2.5 flex-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-skyBorder text-xs font-bold text-navy">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-500"></i>
+              <span id="hero-badge">ONE DREAM! TOMORROW X TOGETHER</span>
+            </span>
+            <h2 id="hero-idol-name" class="text-2xl md:text-3xl font-black text-navy tracking-tight font-display">TOMORROW X TOGETHER</h2>
+            <p id="hero-slogan" class="text-sm md:text-base text-slateBlue leading-relaxed">
+              「在 5 點 53 分的淡藍色天空下，我們與彼此的明天永遠在一起。」
+            </p>
+            <p class="text-xs text-sky-700 font-bold bg-white/75 inline-block px-3 py-1 rounded-full border border-skyBorder">
+              🎵 小提示：點擊左側 TXT 團體照，即可播放出道曲〈CROWN〉！
+            </p>
+
+            <div id="social-links-container" class="pt-1 flex flex-wrap justify-center md:justify-start gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 重要日程倒數看板 -->
+      <div class="ticket-stub p-5 shadow-card">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-ocean animate-ping"></span>
+            <h3 class="font-bold text-base text-navy">MOA 重要日程倒數</h3>
+          </div>
+          <span id="countdown-event-tag" class="px-2.5 py-0.5 rounded-full bg-skyMist text-xs font-bold text-navy border border-skyBorder">
+            TXT WORLD TOUR 巡演倒數
+          </span>
+        </div>
+
+        <div class="ticket-divider my-3"></div>
+
+        <div class="grid grid-cols-4 gap-2.5 text-center pt-1">
+          <div class="bg-iceBg rounded-2xl p-3 border border-skyBorder">
+            <div id="cd-days" class="font-display text-2xl md:text-3xl font-bold text-navy">00</div>
+            <div class="text-xs text-slateBlue font-medium mt-0.5">DAYS 天</div>
+          </div>
+          <div class="bg-iceBg rounded-2xl p-3 border border-skyBorder">
+            <div id="cd-hours" class="font-display text-2xl md:text-3xl font-bold text-navy">00</div>
+            <div class="text-xs text-slateBlue font-medium mt-0.5">HRS 時</div>
+          </div>
+          <div class="bg-iceBg rounded-2xl p-3 border border-skyBorder">
+            <div id="cd-mins" class="font-display text-2xl md:text-3xl font-bold text-navy">00</div>
+            <div class="text-xs text-slateBlue font-medium mt-0.5">MINS 分</div>
+          </div>
+          <div class="bg-skyMain/40 rounded-2xl p-3 border border-ocean/40">
+            <div id="cd-secs" class="font-display text-2xl md:text-3xl font-bold text-navy">00</div>
+            <div class="text-xs text-navy font-bold mt-0.5">SECS 秒</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOA 今日幸運小卡抽卡機（讀取 images/gacha-yj-1.jpg ~ images/gacha-hk-3.jpg） -->
+      <div class="bg-white rounded-3xl border border-skyBorder p-6 shadow-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-lg text-navy flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-5 h-5 text-sky-500"></i>
+              MOA 今日幸運小卡抽卡機
+            </h3>
+            <p class="text-xs text-slateBlue mt-0.5">點擊卡片翻開「小卡翻面」15 張隱藏版日常男友照與專屬語錄！</p>
+          </div>
+          <button onclick="resetAndDrawGacha()" class="px-3.5 py-1.5 rounded-full bg-skyMain hover:bg-ocean text-navy text-xs font-bold transition-colors flex items-center gap-1 shadow-sm">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            再抽一張
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center py-2">
+          <div id="gacha-card" onclick="flipGachaCard()" class="flip-card w-64 h-96 cursor-pointer select-none">
+            <div class="flip-card-inner">
+              <!-- 卡背 -->
+              <div class="flip-card-front bg-gradient-to-b from-[#BAE6FD] via-[#93C5FD] to-[#7DD3FC] border-4 border-white shadow-soft flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center mb-3 shadow-inner">
+                  <span class="font-display font-black text-2xl text-sky-500">✕</span>
+                </div>
+                <p class="font-display font-bold text-navy tracking-widest text-sm">MOA LUCKY DRAW</p>
+                <p class="text-[11px] text-navy/80 mt-1">收錄 15 張隱藏版小卡翻面</p>
+                <p class="text-xs text-navy mt-4 bg-white/80 px-3.5 py-1.5 rounded-full font-bold shadow-sm">👆 點擊翻開今日小卡</p>
+              </div>
+
+              <!-- 卡面 -->
+              <div class="flip-card-back bg-white border-4 border-skyBorder shadow-soft p-3.5 flex flex-col justify-between">
+                <div class="relative w-full h-60 rounded-xl overflow-hidden bg-gradient-to-tr from-sky-100 to-blue-200 border border-skyBorder">
+                  <img id="gacha-img" src="" alt="小卡翻面照片" class="w-full h-full object-cover" />
+                  <div id="gacha-fallback" class="hidden w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-sky-100 to-indigo-100">
+                    <span id="gacha-emoji" class="text-5xl mb-2">🐰</span>
+                    <p id="gacha-scene" class="text-xs font-bold text-navy leading-snug"></p>
+                  </div>
+                  <span id="gacha-ver" class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-white/90 text-[11px] font-black text-navy shadow-sm">
+                    崔秀彬 SOOBIN
+                  </span>
+                </div>
+
+                <div class="text-center pt-2 px-1">
+                  <p id="gacha-title" class="text-[11px] font-bold text-sky-700 mb-0.5">陽光白被窩抱橘貓午睡</p>
+                  <p id="gacha-quote" class="text-xs font-bold text-navy leading-relaxed line-clamp-2">「MOA 今天也辛苦啦！」</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------- -->
+    <!-- 分頁 2：安利指南 (STAN GUIDE)                         -->
+    <!-- ---------------------------------------------------- -->
+    <section id="tab-guide" class="tab-panel hidden space-y-6">
+
+      <!-- 🌟 5 位成員 ✕ PPULBATU -->
+      <div class="bg-white rounded-3xl border border-skyBorder p-6 shadow-card">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-skyMain text-xs font-black text-navy">PPULBATU</span>
+            <h2 class="text-xl font-black text-navy">🌟 5 位成員 ✕ PPULBATU</h2>
+          </div>
+          <span class="text-xs text-slateBlue">點擊成員標籤切換查看代表角色</span>
+        </div>
+
+        <div id="profile-facts" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5"></div>
+        <div id="charm-tags-list" class="flex flex-wrap gap-2 mb-4"></div>
+        <div id="charm-detail-box" class="bg-iceBg rounded-2xl p-4 sm:p-5 border border-skyBorder"></div>
+      </div>
+
+      <!-- 分級入坑推薦清單 -->
+      <div class="bg-white rounded-3xl border border-skyBorder p-6 shadow-card">
+        <h3 class="text-lg font-black text-navy mb-3 flex items-center gap-2">
+          <i data-lucide="play-circle" class="w-5 h-5 text-sky-500"></i>
+          TXT 分級入坑必看清單
+        </h3>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
+          <button onclick="filterGuideCategory('fancam')" data-gcat="fancam" class="guide-cat-btn px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">🔥 3分鐘傳奇直拍</button>
+          <button onclick="filterGuideCategory('variety')" data-gcat="variety" class="guide-cat-btn px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">🤣 TO DO 綜藝名場面</button>
+          <button onclick="filterGuideCategory('playlist')" data-gcat="playlist" class="guide-cat-btn px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">🎧 入坑必聽神曲</button>
+        </div>
+
+        <div id="guide-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- 一分鐘 TXT 主打歌契合度測驗 -->
+      <div class="bg-gradient-to-br from-[#E0F2FE] to-[#FFFFFF] rounded-3xl border-2 border-skyBorder p-6 shadow-card">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black text-navy flex items-center gap-2">
+            <i data-lucide="heart-handshake" class="w-5 h-5 text-sky-500"></i>
+            一分鐘 TXT 主打歌契合度測驗
+          </h3>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-navy border border-skyBorder">3 題快測</span>
+        </div>
+
+        <div id="quiz-container"></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------- -->
+    <!-- 分頁 3：應援跑場 (EVENTS & SUPPORT)                   -->
+    <!-- ---------------------------------------------------- -->
+    <section id="tab-events" class="tab-panel hidden space-y-6">
+
+      <div class="bg-white rounded-3xl border border-skyBorder p-6 shadow-card">
+        <h2 class="text-xl font-black text-navy mb-4 flex items-center gap-2">
+          <i data-lucide="calendar-heart" class="w-5 h-5 text-sky-500"></i>
+          近期巡演與 MOA 生咖行程表
+        </h2>
+        <div id="events-timeline" class="relative border-l-2 border-skyBorder ml-3 space-y-5 pl-6 py-1"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-skyBorder p-6 shadow-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-black text-navy flex items-center gap-2">
+              <i data-lucide="check-square" class="w-5 h-5 text-sky-500"></i>
+              現場應援與生日應援跑場清單
+            </h3>
+            <p class="text-xs text-slateBlue mt-0.5">可自己新增粉絲舉辦的生日應援／生咖活動，勾選進度自動保存！</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="support-progress-badge" class="px-3 py-1 rounded-full bg-skyMist text-xs font-black text-navy border border-skyBorder">
+              已領取 0 / 0 項
+            </span>
+            <button onclick="toggleAddEventForm()" class="px-3.5 py-1.5 rounded-full bg-skyMain hover:bg-ocean text-navy text-xs font-black transition-colors flex items-center gap-1 shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              新增應援行程
+            </button>
+          </div>
+        </div>
+
+        <form id="add-support-form" onsubmit="addCustomSupportItem(event)" class="hidden mb-5 bg-iceBg rounded-2xl p-4 border-2 border-skyBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm text-navy flex items-center gap-1.5">🎂 新增粉絲生日應援 / 跑場項目</h4>
+            <button type="button" onclick="toggleAddEventForm()" class="text-xs text-slateBlue hover:text-navy font-bold">✕ 收起</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slateBlue mb-1">應援活動／物品名稱 *</label>
+              <input type="text" id="sup-name" required placeholder="例：然竣 0913 生日咖啡廳杯套＋小卡組"
+                     class="w-full px-3 py-2 rounded-xl bg-white border border-skyBorder text-xs text-navy focus:outline-none focus:border-ocean" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slateBlue mb-1">主辦站子 / 粉絲帳號 *</label>
+              <input type="text" id="sup-station" required placeholder="例：@YJ_0913_TW 或 生日應援"
+                     class="w-full px-3 py-2 rounded-xl bg-white border border-skyBorder text-xs text-navy focus:outline-none focus:border-ocean" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slateBlue mb-1">日期與領取時間 *</label>
+              <input type="text" id="sup-time" required placeholder="例：2026/09/13 12:00 - 18:00"
+                     class="w-full px-3 py-2 rounded-xl bg-white border border-skyBorder text-xs text-navy focus:outline-none focus:border-ocean" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slateBlue mb-1">活動地點 / 咖啡廳店名 *</label>
+              <input type="text" id="sup-place" required placeholder="例：台北中山區・雲朵藍咖啡廳"
+                     class="w-full px-3 py-2 rounded-xl bg-white border border-skyBorder text-xs text-navy focus:outline-none focus:border-ocean" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slateBlue mb-1">領取條件 / 備註</label>
+            <input type="text" id="sup-condition" placeholder="例：內用低消一杯飲品＋追蹤主辦 IG 帳號"
+                   class="w-full px-3 py-2 rounded-xl bg-white border border-skyBorder text-xs text-navy focus:outline-none focus:border-ocean" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="toggleAddEventForm()" class="px-4 py-1.5 rounded-full bg-white border border-skyBorder text-xs font-bold text-slateBlue">取消</button>
+            <button type="submit" class="px-5 py-1.5 rounded-full bg-skyMain hover:bg-ocean text-xs font-black text-navy shadow-sm">加入跑場清單</button>
+          </div>
+        </form>
+
+        <div id="support-checklist" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------- -->
+    <!-- 分頁 4：小卡圖鑑 (讀取 images/pc-*.jpg 共 15 張)      -->
+    <!-- ---------------------------------------------------- -->
+    <section id="tab-photocards" class="tab-panel hidden space-y-5">
+
+      <div class="bg-white rounded-3xl border border-skyBorder p-5 shadow-card space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-black text-navy">TXT 全員小卡圖鑑牆（15款）</h2>
+            <p class="text-xs text-slateBlue mt-0.5">點擊卡片即可切換「已擁有 / 徵收中 / 可交換」狀態</p>
+          </div>
+          <div class="text-right">
+            <span id="pc-progress-text" class="font-display font-bold text-lg text-navy">0 / 15</span>
+            <p class="text-[11px] text-slateBlue">已收集進度</p>
+          </div>
+        </div>
+
+        <div class="w-full h-3 bg-iceBg rounded-full overflow-hidden border border-skyBorder">
+          <div id="pc-progress-bar" class="h-full bg-gradient-to-r from-skyMain to-ocean transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1">
+          <button onclick="filterPcMember('all')" data-pcmember="all" class="pc-member-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all">全部成員</button>
+          <button onclick="filterPcMember('yeonjun')" data-pcmember="yeonjun" class="pc-member-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all">🦊 崔然竣</button>
+          <button onclick="filterPcMember('soobin')" data-pcmember="soobin" class="pc-member-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all">🐰 崔秀彬</button>
+          <button onclick="filterPcMember('beomgyu')" data-pcmember="beomgyu" class="pc-member-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all">🧸 崔杋圭</button>
+          <button onclick="filterPcMember('taehyun')" data-pcmember="taehyun" class="pc-member-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all">🐿️ 姜太顯</button>
+          <button onclick="filterPcMember('hueningkai')" data-pcmember="hueningkai" class="pc-member-btn px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all">🐧 休寧凱</button>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar border-t border-skyBorder/60 pt-3">
+          <button onclick="filterPhotocards('all')" data-pcfilter="all" class="pc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">全部狀態</button>
+          <button onclick="filterPhotocards('owned')" data-pcfilter="owned" class="pc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">🩵 已擁有</button>
+          <button onclick="filterPhotocards('wishlist')" data-pcfilter="wishlist" class="pc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">💜 徵收中</button>
+          <button onclick="filterPhotocards('trade')" data-pcfilter="trade" class="pc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">💚 可交換</button>
+        </div>
+      </div>
+
+      <div id="photocards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5"></div>
+    </section>
+
+    <!-- ---------------------------------------------------- -->
+    <!-- 分頁 5：MOA 足跡與留言牆 (FOOTPRINT)                  -->
+    <!-- ---------------------------------------------------- -->
+    <section id="tab-footprint" class="tab-panel hidden space-y-6">
+
+      <div class="bg-white rounded-3xl border border-skyBorder p-6 shadow-card">
+        <h2 class="text-xl font-black text-navy mb-1 flex items-center gap-2">
+          <i data-lucide="sticky-note" class="w-5 h-5 text-sky-500"></i>
+          MOA 應援便利貼牆
+        </h2>
+        <p class="text-xs text-slateBlue mb-4">留下你的追星足跡、演唱會心得或給 TXT 五位成員的應援留言吧！</p>
+
+        <form onsubmit="addGuestbookNote(event)" class="space-y-3 bg-iceBg p-4 rounded-2xl border border-skyBorder">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="note-author" required maxlength="15" placeholder="你的 MOA 暱稱（例：藍天棉花糖）"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-skyBorder text-sm text-navy focus:outline-none focus:border-ocean" />
+            <select id="note-color" class="px-3.5 py-2 rounded-xl bg-white border border-skyBorder text-sm text-navy focus:outline-none focus:border-ocean">
+              <option value="bg-[#E0F2FE]">🩵 晴空淡藍便條</option>
+              <option value="bg-[#FFFFFF]">☁️ 雲朵純白便條</option>
+              <option value="bg-[#EDE9FE]">💜 星光淡紫便條</option>
+            </select>
+          </div>
+          <textarea id="note-content" required rows="2" maxlength="100" placeholder="寫下想對 TXT 說的話（最多 100 字）..."
+            class="w-full px-3.5 py-2 rounded-xl bg-white border border-skyBorder text-sm text-navy focus:outline-none focus:border-ocean"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-full bg-skyMain hover:bg-ocean text-navy text-xs font-black transition-colors shadow-sm flex items-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              貼上便利貼
+            </button>
+          </div>
+        </form>
+
+        <div id="guestbook-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5"></div>
+      </div>
+
+      <footer class="bg-white/85 rounded-2xl border border-skyBorder p-5 text-center space-y-1.5 text-xs text-slateBlue">
+        <p class="font-bold text-navy">※ 非官方 MOA 粉絲自製應援網站聲明 ※</p>
+        <p>本站僅供 TOMORROW X TOGETHER 粉絲交流、入坑安利與跑場資訊整理使用，無任何商業營利用途。</p>
+        <p>團名、角色（PPULBATU）及相關影音版權均歸 BIGHIT MUSIC 與原拍攝站子（cr. Fanbase）所有。</p>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ==================== 手機版底部固定導覽列 ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-skyBorder px-2 py-1.5 shadow-[0_-4px_16px_rgba(30,58,95,0.06)]">
+    <div class="grid grid-cols-5 gap-1">
+      <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        <span>首頁</span>
+      </button>
+      <button onclick="switchTab('guide')" data-tab="guide" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span>安利</span>
+      </button>
+      <button onclick="switchTab('events')" data-tab="events" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <i data-lucide="ticket" class="w-5 h-5 mb-0.5"></i>
+        <span>跑場</span>
+      </button>
+      <button onclick="switchTab('photocards')" data-tab="photocards" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <i data-lucide="layout-grid" class="w-5 h-5 mb-0.5"></i>
+        <span>圖鑑</span>
+      </button>
+      <button onclick="switchTab('footprint')" data-tab="footprint" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <i data-lucide="message-circle-heart" class="w-5 h-5 mb-0.5"></i>
+        <span>足跡</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 網站資料與互動邏輯 ==================== -->
+  <script>
+    const SITE_DATA = {
+      siteTitle: "MOA ARCHIVE ✕ TXT",
+      idolName: "TOMORROW X TOGETHER",
+      polaroidCaption: "BLUE HOUR 5:53",
+      badgeText: "ONE DREAM! TOMORROW X TOGETHER",
+      slogan: "「在 5 點 53 分的淡藍色天空下，我們與彼此的明天永遠在一起。」",
+      countdownEventName: "TXT WORLD TOUR 巡演倒數",
+      countdownTarget: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString(),
+
+      socialLinks: [
+        { name: "Instagram", url: "https://www.instagram.com/txt_bighit/", icon: "instagram" },
+        { name: "X (Members)", url: "https://x.com/TXT_members", icon: "twitter" },
+        { name: "YouTube", url: "https://www.youtube.com/@TXT_bighit", icon: "youtube" },
+        { name: "Weverse", url: "https://weverse.io/txt", icon: "sparkles" }
+      ],
+
+      // 抽卡機（對應 images/gacha-yj-1.jpg ~ images/gacha-hk-3.jpg）
+      gachaPool: [
+        // 崔然竣 YEONJUN
+        { id: "gacha-yj-1", member: "崔然竣 YEONJUN 🦊", emoji: "🐱", img: "images/gacha-yj-1.jpg", title: "陽光白被窩抱橘貓午睡", quote: "「就像午後曬著太陽的貓咪一樣，今天也給 MOA 滿滿的溫暖吧！」" },
+        { id: "gacha-yj-2", member: "崔然竣 YEONJUN 🦊", emoji: "🌧️", img: "images/gacha-yj-2.jpg", title: "雨夜街頭運動少年感", quote: "「不管下多大的雨，只要想到正在等我的 MOA 就一點都不覺得累。」" },
+        { id: "gacha-yj-3", member: "崔然竣 YEONJUN 🦊", emoji: "🍦", img: "images/gacha-yj-3.jpg", title: "牛仔外套開心吃冰淇淋", quote: "「甜食能帶來好心情！MOA 今天也要吃點喜歡的東西獎勵自己喔～」" },
+
+        // 崔秀彬 SOOBIN
+        { id: "gacha-sb-1", member: "崔秀彬 SOOBIN 🐰", emoji: "👶", img: "images/gacha-sb-1.jpg", title: "酒窩微笑與可愛寶寶合照", quote: "「希望 MOA 每天都能像這樣無憂無慮地笑著，我會一直在你們身邊。」" },
+        { id: "gacha-sb-2", member: "崔秀彬 SOOBIN 🐰", emoji: "🧤", img: "images/gacha-sb-2.jpg", title: "毛線手套冬日對鏡自拍", quote: "「天氣變冷的時候要記得穿暖一點，千萬不要感冒了喔！」" },
+        { id: "gacha-sb-3", member: "崔秀彬 SOOBIN 🐰", emoji: "🎧", img: "images/gacha-sb-3.jpg", title: "頭戴耳機連帽衫夜拍自拍", quote: "「戴上耳機聽歌散步的夜晚，腦海裡想的都是與 MOA 一起的舞台。」" },
+
+        // 崔杋圭 BEOMGYU
+        { id: "gacha-bg-1", member: "崔杋圭 BEOMGYU 🧸", emoji: "🚉", img: "images/gacha-bg-1.jpg", title: "東京竹芝駅街頭白衣回眸", quote: "「走在異國街頭看到漂亮的風景，第一個想分享的人就是 MOA！」" },
+        { id: "gacha-bg-2", member: "崔杋圭 BEOMGYU 🧸", emoji: "🫶", img: "images/gacha-bg-2.jpg", title: "頭頂頭髮綁愛心比心自拍", quote: "「把頭頂的小愛心送給今天也很棒的你，要天天開心喔！」" },
+        { id: "gacha-bg-3", member: "崔杋圭 BEOMGYU 🧸", emoji: "📱", img: "images/gacha-bg-3.jpg", title: "摺疊手機練習室對鏡自拍", quote: "「練習休息時間拍一張！很快就會帶著更帥氣的樣子來見 MOA 啦～」" },
+
+        // 姜太顯 TAEHYUN
+        { id: "gacha-th-1", member: "姜太顯 TAEHYUN 🐿️", emoji: "☕", img: "images/gacha-th-1.jpg", title: "金髮靠窗餐廳托腮側顏", quote: "「偶爾放慢腳步看看窗外吧，你已經做得非常好了！」" },
+        { id: "gacha-th-2", member: "姜太顯 TAEHYUN 🐿️", emoji: "🌃", img: "images/gacha-th-2.jpg", title: "夜色街燈條紋針織街拍", quote: "「今晚的夜色很美，但有 MOA 的星海才是最亮的光。」" },
+        { id: "gacha-th-3", member: "姜太顯 TAEHYUN 🐿️", emoji: "🧢", img: "images/gacha-th-3.jpg", title: "黑帽雙格閃光燈比手勢自拍", quote: "「我們會用更棒的音樂與舞台，報答 MOA 給予的所有愛意。」" },
+
+        // 休寧凱 HUENINGKAI
+        { id: "gacha-hk-1", member: "休寧凱 HUENINGKAI 🐧", emoji: "🌿", img: "images/gacha-hk-1.jpg", title: "金髮夜色綠植前蹲坐托腮", quote: "「和 MOA 在一起的每一刻都是奇蹟，明天也要繼續一起走下去吧！」" },
+        { id: "gacha-hk-2", member: "休寧凱 HUENINGKAI 🐧", emoji: "👑", img: "images/gacha-hk-2.jpg", title: "銀灰髮針織皇冠小王子造型", quote: "「只要能看到 MOA 幸福的笑容，我願意把所有的星光都摘給你們！」" },
+        { id: "gacha-hk-3", member: "休寧凱 HUENINGKAI 🐧", emoji: "👔", img: "images/gacha-hk-3.jpg", title: "銀白髮學院風針織衫俯拍視角", quote: "「今天也辛苦了 MOA！今晚一定要做個甜甜的好夢喔～」" }
+      ],
+
+      profileFacts: [
+        { label: "團名縮寫", value: "TXT (투바투)" },
+        { label: "官方粉絲名", value: "MOA (모아)" },
+        { label: "出道紀念日", value: "2019.03.04" },
+        { label: "官方角色", value: "PPULBATU 뿔바투" }
+      ],
+
+      charmTags: [
+        {
+          id: "soobin",
+          label: "🐰 崔秀彬 ✕ 崔勇猛",
+          memberName: "崔秀彬 SOOBIN",
+          ppulbatuName: "崔勇猛 (CHOI YONG MEONG)",
+          ppulbatuImg: "images/ppulbatu-soobin.jpg",
+          ppulbatuEmoji: "🐶",
+          title: "2000.12.05｜溫柔酒窩隊長 ✕ 可愛小狗崔勇猛",
+          desc: "擁有清澈酒窩與 185cm 修長比例的溫柔隊長。他的官方角色「崔勇猛」有著軟萌垂耳與治癒笑容，就像平時宅在家看動漫、性格真誠溫暖的秀彬一樣讓人想緊緊抱住！"
+        },
+        {
+          id: "yeonjun",
+          label: "🦊 崔然竣 ✕ 黃春",
+          memberName: "崔然竣 YEONJUN",
+          ppulbatuName: "黃春 (HWANG CHOON)",
+          ppulbatuImg: "images/ppulbatu-yeonjun.jpg",
+          ppulbatuEmoji: "🦊",
+          title: "1999.09.13｜全能舞台王者 ✕ 酷萌小狐狸黃春",
+          desc: "唱跳與 Rap 樣樣精通的傳奇練習生大哥，代表角色「黃春」擁有招牌狐狸眼與時尚酷帥氣場，既能在舞台上展現強烈張力，私底下又是愛撒嬌的暖心大哥。"
+        },
+        {
+          id: "beomgyu",
+          label: "🧸 崔杋圭 ✕ BAMGEUT",
+          memberName: "崔杋圭 BEOMGYU",
+          ppulbatuName: "BAMGEUT (밤긋)",
+          ppulbatuImg: "images/ppulbatu-beomgyu.jpg",
+          ppulbatuEmoji: "🧸",
+          title: "2001.03.13｜大邱美男開心果 ✕ 圓滾滾小熊 BAMGEUT",
+          desc: "撕漫男等級的精緻五官搭配低沉溫柔嗓音，代表角色「BAMGEUT」是一隻表情豐富、充滿活力的小熊，完美還原杋圭在團綜裡精力充沛又愛開玩笑的可愛模樣！"
+        },
+        {
+          id: "taehyun",
+          label: "🐿️ 姜太顯 ✕ 達高喵",
+          memberName: "姜太顯 TAEHYUN",
+          ppulbatuName: "達高喵 (DA-GO-NYANG)",
+          ppulbatuImg: "images/ppulbatu-taehyun.jpg",
+          ppulbatuEmoji: "🐱",
+          title: "2002.02.05｜爆發力主唱 ✕ 大眼睛小貓達高喵",
+          desc: "擁有亮晶晶大眼睛與超強高音實力的冷靜派主唱，代表角色「達高喵」有著標誌性的圓滾滾大眼與小巧身形，聰明機靈又帶著貓咪般的傲嬌反差萌。"
+        },
+        {
+          id: "hueningkai",
+          label: "🐧 休寧凱 ✕ 哼ニャ鈴",
+          memberName: "休寧凱 HUENINGKAI",
+          ppulbatuName: "哼ニャ鈴 (HHM NYA RING)",
+          ppulbatuImg: "images/ppulbatu-hueningkai.jpg",
+          ppulbatuEmoji: "🐧",
+          title: "2002.08.14｜多才多藝天使忙內 ✕ 軟萌小天使哼ニャ鈴",
+          desc: "精通鋼琴、吉他、爵士鼓等多種樂器的音樂才子，代表角色「哼ニャ鈴」自帶天使光環與純真笑臉，永遠用最清澈的熱情感染全隊與 MOA。"
+        }
+      ],
+
+      stanGuides: {
+        fancam: [
+          { title: "《5點53分的天空 (Blue Hour)》經典舞台直拍", tag: "破千萬神級直拍", reason: "牛仔外套與粉藍天空背景的夢幻神顏現場，副歌 Dance Break 必看！", emoji: "☁️", url: "https://www.youtube.com/results?search_query=TXT+Blue+Hour+fancam" },
+          { title: "《0X1=LOVESONG》全開麥搖滾現場", tag: "沙啞煙嗓封神", reason: "五位成員撕心裂肺的青春搖滾感染力，麥克風音量開到最大的經典舞台。", emoji: "🎸", url: "https://www.youtube.com/results?search_query=TXT+0X1+LOVESONG+live" }
+        ],
+        variety: [
+          { title: "《TO DO X TXT》經典室內水上樂園篇", tag: "入坑必笑團綜", reason: "五個大男孩在滑水道上尖叫連連、互相陷害，十分鐘就能認清全員性格！", emoji: "🌊", url: "https://www.youtube.com/results?search_query=TO+DO+X+TXT" },
+          { title: "《TO DO X TXT》村莊假期自給自足篇", tag: "治癒日常首選", reason: "一起做飯、彈吉他唱歌的溫馨合宿日常，團魂滿滿超好磕。", emoji: "🏡", url: "https://www.youtube.com/results?search_query=TO+DO+X+TXT+vacation" }
+        ],
+        playlist: [
+          { title: "《어느날 머리에서 뿔이 자랐다 (CROWN)》", tag: "2019 出道神曲", reason: "少年頭上長出角的奇幻故事起點，清亮少年感與高難度齊舞完美結合。", emoji: "👑", url: "https://www.youtube.com/watch?v=W3iSnJ663II" },
+          { title: "《5시 53분의 하늘에서 발견한 너와 나 (Blue Hour)》", tag: "淡藍色代表神曲", reason: "最具代表性的夢幻迪斯可曲風，前奏一響起就會瞬間陷入粉藍色的幸福魔法。", emoji: "🕔", url: "https://www.youtube.com/results?search_query=TXT+Blue+Hour+MV" },
+          { title: "《0X1=LOVESONG (I Know I Love You)》", tag: "Billboard 認證神曲", reason: "青春期少年最炙熱的搖滾告白，旋律與歌詞後勁極強。", emoji: "💔", url: "https://www.youtube.com/results?search_query=TXT+0X1+LOVESONG+MV" },
+          { title: "《Deja Vu》", tag: "唯美宿命感主打", reason: "「就算無數次重逢，我的未來依然是你」——融合 Rage 與流行樂的極致美學。", emoji: "✨", url: "https://www.youtube.com/results?search_query=TXT+Deja+Vu+MV" }
+        ]
+      },
+
+      quizQuestions: [
+        {
+          q: "傍晚 5 點 53 分，你最想和朋友一起做什麼？",
+          options: [
+            { text: "在淡藍色的晚霞下散步、拍下天空的照片", type: "bluehour" },
+            { text: "騎著單車吹風、大聲唱著熱血的青春搖滾歌", type: "lovesong" },
+            { text: "窩在復古書店或咖啡廳裡翻閱奇幻小說", type: "dejavu" }
+          ]
+        },
+        {
+          q: "在 TXT 的演唱會上，哪個環節最讓你心動？",
+          options: [
+            { text: "全場揮舞淡藍色手燈、跟著輕快節奏一起跳", type: "bluehour" },
+            { text: "紙花紛飛時全場聲嘶力竭大合唱副歌", type: "lovesong" },
+            { text: "王冠與星光特效登場、充滿戲劇張力的舞台", type: "dejavu" }
+          ]
+        },
+        {
+          q: "如果能擁有一件 TXT 周邊，你最想帶回家的是？",
+          options: [
+            { text: "軟萌可愛的 PPULBATU 角色絨毛吊飾", type: "bluehour" },
+            { text: "印有十字星標誌的酷帥巡演連帽外套", type: "lovesong" },
+            { text: "精緻燙銀封面的精裝概念寫真專輯", type: "dejavu" }
+          ]
+        }
+      ],
+      quizResults: {
+        bluehour: {
+          song: "《Blue Hour》5點53分的淡藍魔法",
+          emoji: "🩵",
+          desc: "你擁有純真浪漫的靈魂！最喜歡 TXT 清新夢幻、帶著魔法色彩的一面，5 點 53 分的淡藍色天空就是你們之間最美好的暗號。"
+        },
+        lovesong: {
+          song: "《0X1=LOVESONG》熱血青春搖滾詩",
+          emoji: "🎸",
+          desc: "你內心住著炙熱真誠的靈魂！TXT 充滿爆發力的搖滾旋律最能與你產生共鳴，在人生的十字路口，你們都是彼此唯一的救贖。"
+        },
+        dejavu: {
+          song: "《Deja Vu》宿命感唯美幻想曲",
+          emoji: "👑",
+          desc: "你深深著迷於 TXT 獨有的故事世界觀與細膩美學！無論跨越多少時空，你與這五位少年註定會在星光下再次相遇。"
+        }
+      },
+
+      eventsTimeline: [
+        { date: "2027.01.10", title: "首爾場巡演線下聚會 & 周邊交換會", place: "首爾奧林匹克公園・咖啡廳街區", tag: "MOA 聚會" },
+        { date: "2027.03.04", title: "TXT 出道八週年紀念直播 & 應援咖啡廳", place: "Weverse Live / 台北中山區生咖", tag: "週年紀念" },
+        { date: "2027.05.20", title: "亞洲巡迴演唱會・台北場應援準備", place: "台北小巨蛋 / 場外聯應攤位", tag: "巡演跑場" }
+      ],
+
+      defaultSupportItems: [
+        { id: "txt-sup-1", name: "5:53 淡藍天空雙面手幅＋透扇組", station: "@BlueHour_MOA", time: "13:00 - 15:30", place: "場館 2 號出口廣場", condition: "追蹤 IG 帳號＋出示當日演唱會門票", isCustom: false },
+        { id: "txt-sup-2", name: "PPULBATU 五隻小可愛貼紙包＋杯套", station: "@Ppulbatu_TW", time: "11:00 起發完為止", place: "場館旁合作應援咖啡廳", condition: "點購任一杯「藍柑橘氣泡飲」即可領取", isCustom: false },
+        { id: "txt-sup-3", name: "五成員雷射紀念票根＋人生四格卡", station: "@OneDream_Archive", time: "14:00 - 16:00", place: "捷運出口旁草坪區", condition: "出示 Weverse MOA 會員畫面", isCustom: false },
+        { id: "txt-sup-4", name: "場內聯應團隊手幅＆排字應援卡", station: "台灣 MOA 聯應團隊", time: "入場時座位領取", place: "各區座位席上", condition: "安可曲前奏響起時依指示舉起手幅", isCustom: false }
+      ],
+
+      // 小卡圖鑑（依序對應 images/pc-yj-1~3.jpg ~ images/pc-hk-1~3.jpg）
+      photocards: [
+        { id: "pc-yj-1", memberKey: "yeonjun", memberName: "崔然竣 YEONJUN", title: "迷八 ms 合照2.0 簽售卡", img: "images/pc-yj-1.jpg", emoji: "🦊", bg: "from-sky-100 to-blue-200" },
+        { id: "pc-yj-2", memberKey: "yeonjun", memberName: "崔然竣 YEONJUN", title: "迷九雨衣專(專輯卡)", img: "images/pc-yj-2.jpg", emoji: "🦊", bg: "from-blue-100 to-indigo-100" },
+        { id: "pc-yj-3", memberKey: "yeonjun", memberName: "崔然竣 YEONJUN", title: "迷七 dmm 3.0 簽售卡", img: "images/pc-yj-3.jpg", emoji: "🦊", bg: "from-cyan-100 to-sky-200" },
+
+        { id: "pc-sb-1", memberKey: "soobin", memberName: "崔秀彬 SOOBIN", title: "APPUL 線下滿額卡", img: "images/pc-sb-1.jpg", emoji: "🐰", bg: "from-sky-100 to-cyan-200" },
+        { id: "pc-sb-2", memberKey: "soobin", memberName: "崔秀彬 SOOBIN", title: "25'巡迴日巡 隨機卡", img: "images/pc-sb-2.jpg", emoji: "🐰", bg: "from-blue-50 to-sky-200" },
+        { id: "pc-sb-3", memberKey: "soobin", memberName: "崔秀彬 SOOBIN", title: "25'巡迴 Kpop Nara 幸運卡", img: "images/pc-sb-3.jpg", emoji: "🐰", bg: "from-sky-200 to-blue-100" },
+
+        { id: "pc-bg-1", memberKey: "beomgyu", memberName: "崔杋圭 BEOMGYU", title: "迷九 MUSINSA 卡盒專 特典卡", img: "images/pc-bg-1.jpg", emoji: "🧸", bg: "from-cyan-100 to-blue-100" },
+        { id: "pc-bg-2", memberKey: "beomgyu", memberName: "崔杋圭 BEOMGYU", title: "迷八 target 特典卡", img: "images/pc-bg-2.jpg", emoji: "🧸", bg: "from-sky-100 to-indigo-100" },
+        { id: "pc-bg-3", memberKey: "beomgyu", memberName: "崔杋圭 BEOMGYU", title: "Panic 專輯卡", img: "images/pc-bg-3.jpg", emoji: "🧸", bg: "from-blue-100 to-sky-200" },
+
+        { id: "pc-th-1", memberKey: "taehyun", memberName: "姜太顯 TAEHYUN", title: "迷九 快閃店 幸運卡", img: "images/pc-th-1.jpg", emoji: "🐿️", bg: "from-sky-200 to-cyan-100" },
+        { id: "pc-th-2", memberKey: "taehyun", memberName: "姜太顯 TAEHYUN", title: "迷九電子專專輯卡", img: "images/pc-th-2.jpg", emoji: "🐿️", bg: "from-indigo-100 to-sky-100" },
+        { id: "pc-th-3", memberKey: "taehyun", memberName: "姜太顯 TAEHYUN", title: "迷八 環球 1.0 幸運卡", img: "images/pc-th-3.jpg", emoji: "🐿️", bg: "from-sky-100 to-teal-100" },
+
+        { id: "pc-hk-1", memberKey: "hueningkai", memberName: "休寧凱 HUENINGKAI", title: "迷九 GS25 單封特典卡", img: "images/pc-hk-1.jpg", emoji: "🐧", bg: "from-blue-50 to-sky-200" },
+        { id: "pc-hk-2", memberKey: "hueningkai", memberName: "休寧凱 HUENINGKAI", title: "STW 韓國 入場卡/場限卡 MOA ZONE", img: "images/pc-hk-2.jpg", emoji: "🐧", bg: "from-sky-100 to-blue-200" },
+        { id: "pc-hk-3", memberKey: "hueningkai", memberName: "休寧凱 HUENINGKAI", title: "ENDLESS RIDE 電影卡", img: "images/pc-hk-3.jpg", emoji: "🐧", bg: "from-cyan-100 to-indigo-100" }
+      ],
+
+      defaultNotes: [
+        { id: 1, author: "5點53分的雲朵", color: "bg-[#E0F2FE]", content: "第一次在現場聽到《0X1=LOVESONG》前奏直接雞皮疙瘩！TXT 永遠是最棒的舞台匠人🩵", date: "2026/12/01" },
+        { id: 2, author: "PPULBATU守護隊", color: "bg-[#FFFFFF]", content: "剛收到超可愛的 PPULBATU 盲盒！希望五位成員每次回歸都健健康康、開開心心✨", date: "2026/12/03" }
+      ]
+    };
+
+    /**
+     * ============================================================================
+     * 【出道曲 CROWN 音樂播放器（YouTube + 本機音檔/MV 雙模式）】
+     * ============================================================================
+     */
+    let ytPlayer = null;
+    let isCrownPlaying = false;
+    let ytReady = false;
+    let localCrownUrl = null;
+
+    (function loadYouTubeAPI() {
+      const tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    })();
+
+    window.onYouTubeIframeAPIReady = function() {
+      ytPlayer = new YT.Player('yt-crown-player', {
+        height: '1',
+        width: '1',
+        videoId: 'W3iSnJ663II',
+        playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: 'W3iSnJ663II' },
+        events: {
+          onReady: () => { ytReady = true; },
+          onError: () => { ytReady = false; },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) updateMusicUI(true);
+            else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) updateMusicUI(false);
+          }
+        }
+      });
+    };
+
+    function handleCrownFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (localCrownUrl) URL.revokeObjectURL(localCrownUrl);
+      localCrownUrl = URL.createObjectURL(file);
+      e.target.value = '';
+      if (isCrownPlaying && ytReady && ytPlayer) {
+        try { ytPlayer.pauseVideo(); } catch {}
+      }
+      isCrownPlaying = false;
+      toggleCrownMusic();
+    }
+
+    function toggleCrownMusic() {
+      const localPlayer = document.getElementById('local-crown-player');
+
+      if (localCrownUrl) {
+        if (isCrownPlaying) {
+          localPlayer.pause();
+          updateMusicUI(false);
+        } else {
+          if (localPlayer.src !== localCrownUrl) localPlayer.src = localCrownUrl;
+          localPlayer.volume = 0.85;
+          localPlayer.play().then(() => updateMusicUI(true)).catch(() => {});
+        }
+        return;
+      }
+
+      if (!ytReady || !ytPlayer || typeof ytPlayer.playVideo !== 'function') {
+        if (confirm("🎵 若你是本機直接雙擊開啟 HTML，YouTube 內嵌播放可能會被瀏覽器阻擋。\n\n按「確定」可選取你電腦裡的 CROWN MV/音檔來播放，或按「取消」稍後再試！")) {
+          document.getElementById('crown-file-input').click();
+        }
+        return;
+      }
+
+      if (isCrownPlaying) {
+        ytPlayer.pauseVideo();
+        updateMusicUI(false);
+      } else {
+        ytPlayer.setVolume(80);
+        ytPlayer.playVideo();
+        updateMusicUI(true);
+      }
+    }
+
+    function updateMusicUI(playing) {
+      isCrownPlaying = playing;
+      const bar = document.getElementById('music-status-bar');
+      const badge = document.getElementById('hero-music-badge');
+      const label = document.getElementById('hero-play-label');
+
+      if (playing) {
+        bar.classList.remove('hidden');
+        badge.classList.remove('bg-skyMist', 'text-sky-600');
+        badge.classList.add('bg-skyMain', 'text-navy', 'animate-pulse');
+        badge.innerHTML = `<i data-lucide="volume-2" class="w-2.5 h-2.5"></i> 播放中`;
+        label.textContent = "點擊暫停 CROWN";
+      } else {
+        bar.classList.add('hidden');
+        badge.classList.add('bg-skyMist', 'text-sky-600');
+        badge.classList.remove('bg-skyMain', 'text-navy', 'animate-pulse');
+        badge.innerHTML = `<i data-lucide="music" class="w-2.5 h-2.5"></i> CROWN`;
+        label.textContent = "點我聽 CROWN";
+      }
+      lucide.createIcons();
+    }
+
+    /**
+     * ============================================================================
+     * 【應用程式核心互動邏輯】
+     * ============================================================================
+     */
+    let currentCharmId = 'soobin';
+    let currentPcMember = 'all';
+    let currentPcFilter = 'all';
+    let quizAnswers = [];
+    let gachaIndex = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initHeroAndProfile();
+      startCountdown();
+      renderSocialLinks();
+      pickRandomGacha();
+      renderCharmTags('soobin');
+      filterGuideCategory('fancam');
+      renderQuiz();
+      renderEventsTimeline();
+      renderSupportChecklist();
+      renderPhotocards();
+      renderGuestbook();
+      switchTab('home');
+      lucide.createIcons();
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-skyMain', 'text-navy', 'shadow-sm');
+          btn.classList.remove('text-slateBlue', 'hover:text-navy');
+        } else {
+          btn.classList.remove('bg-skyMain', 'text-navy', 'shadow-sm');
+          btn.classList.add('text-slateBlue', 'hover:text-navy');
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-skyMain/60', 'text-navy');
+          btn.classList.remove('text-slateBlue');
+        } else {
+          btn.classList.remove('bg-skyMain/60', 'text-navy');
+          btn.classList.add('text-slateBlue');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function initHeroAndProfile() {
+      document.getElementById('header-site-title').textContent = SITE_DATA.siteTitle;
+      document.getElementById('hero-idol-name').textContent = SITE_DATA.idolName;
+      document.getElementById('hero-polaroid-caption').textContent = SITE_DATA.polaroidCaption;
+      document.getElementById('hero-badge').textContent = SITE_DATA.badgeText;
+      document.getElementById('hero-slogan').textContent = SITE_DATA.slogan;
+      document.getElementById('countdown-event-tag').textContent = SITE_DATA.countdownEventName;
+
+      document.getElementById('profile-facts').innerHTML = SITE_DATA.profileFacts.map(item => `
+        <div class="bg-iceBg rounded-2xl p-3 border border-skyBorder">
+          <p class="text-[11px] text-slateBlue font-bold">${item.label}</p>
+          <p class="text-sm font-black text-navy mt-0.5">${item.value}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderSocialLinks() {
+      document.getElementById('social-links-container').innerHTML = SITE_DATA.socialLinks.map(link => `
+        <a href="${link.url}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-skyMain border border-skyBorder text-xs font-bold text-navy transition-all shadow-card">
+          <i data-lucide="${link.icon}" class="w-3.5 h-3.5 text-sky-600"></i>
+          <span>${link.name}</span>
+        </a>
+      `).join('');
+    }
+
+    function startCountdown() {
+      const targetTime = new Date(SITE_DATA.countdownTarget).getTime();
+      function update() {
+        const diff = Math.max(0, targetTime - Date.now());
+        document.getElementById('cd-days').textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    // 抽卡機
+    function flipGachaCard() {
+      const card = document.getElementById('gacha-card');
+      if (!card.classList.contains('flipped')) {
+        pickRandomGacha();
+        card.classList.add('flipped');
+      } else {
+        card.classList.remove('flipped');
+      }
+    }
+
+    function resetAndDrawGacha() {
+      const card = document.getElementById('gacha-card');
+      card.classList.remove('flipped');
+      setTimeout(() => {
+        pickRandomGacha();
+        card.classList.add('flipped');
+      }, 280);
+    }
+
+    function pickRandomGacha() {
+      let nextIdx = Math.floor(Math.random() * SITE_DATA.gachaPool.length);
+      if (nextIdx === gachaIndex && SITE_DATA.gachaPool.length > 1) {
+        nextIdx = (nextIdx + 1) % SITE_DATA.gachaPool.length;
+      }
+      gachaIndex = nextIdx;
+      const item = SITE_DATA.gachaPool[gachaIndex];
+      const imgEl = document.getElementById('gacha-img');
+      const fallbackEl = document.getElementById('gacha-fallback');
+
+      imgEl.classList.remove('hidden');
+      fallbackEl.classList.add('hidden');
+      imgEl.onerror = () => {
+        imgEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+      };
+      imgEl.src = item.img;
+
+      document.getElementById('gacha-emoji').textContent = item.emoji;
+      document.getElementById('gacha-scene').textContent = item.title;
+      document.getElementById('gacha-ver').textContent = item.member;
+      document.getElementById('gacha-title').textContent = `✦ ${item.title}`;
+      document.getElementById('gacha-quote').textContent = item.quote;
+    }
+
+    // 5 位成員 ✕ PPULBATU
+    function renderCharmTags(activeId) {
+      currentCharmId = activeId;
+      document.getElementById('charm-tags-list').innerHTML = SITE_DATA.charmTags.map(tag => {
+        const isActive = tag.id === activeId;
+        return `
+          <button onclick="renderCharmTags('${tag.id}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              isActive
+                ? 'bg-skyMain border-ocean text-navy shadow-sm'
+                : 'bg-white border-skyBorder text-slateBlue hover:text-navy'
+            }">
+            ${tag.label}
+          </button>
+        `;
+      }).join('');
+
+      const activeTag = SITE_DATA.charmTags.find(t => t.id === activeId) || SITE_DATA.charmTags[0];
+      document.getElementById('charm-detail-box').innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+          <div class="polaroid w-36 shrink-0 text-center">
+            <div class="relative w-full aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-sky-100 to-blue-100 border border-skyBorder">
+              <img src="${activeTag.ppulbatuImg}" alt="${activeTag.ppulbatuName}"
+                   onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                   class="w-full h-full object-cover" />
+              <div class="hidden w-full h-full flex flex-col items-center justify-center p-2">
+                <span class="text-4xl mb-1">${activeTag.ppulbatuEmoji}</span>
+                <span class="text-[10px] font-black text-navy leading-tight">${activeTag.ppulbatuName}</span>
+              </div>
+            </div>
+            <p class="text-[11px] font-black text-navy mt-1.5 truncate">${activeTag.ppulbatuName}</p>
+          </div>
+
+          <div class="flex-1 text-center sm:text-left space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-skyBorder text-[11px] font-bold text-sky-700">
+              ${activeTag.memberName} ✕ ${activeTag.ppulbatuName}
+            </span>
+            <h4 class="font-black text-sm sm:text-base text-navy">${activeTag.title}</h4>
+            <p class="text-xs text-slateBlue leading-relaxed">${activeTag.desc}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // 分級入坑推薦
+    function filterGuideCategory(cat) {
+      document.querySelectorAll('.guide-cat-btn').forEach(btn => {
+        if (btn.dataset.gcat === cat) {
+          btn.classList.add('bg-skyMain', 'text-navy', 'shadow-sm');
+          btn.classList.remove('bg-iceBg', 'text-slateBlue');
+        } else {
+          btn.classList.remove('bg-skyMain', 'text-navy', 'shadow-sm');
+          btn.classList.add('bg-iceBg', 'text-slateBlue');
+        }
+      });
+
+      const items = SITE_DATA.stanGuides[cat] || [];
+      document.getElementById('guide-videos-grid').innerHTML = items.map(v => `
+        <a href="${v.url}" target="_blank" rel="noopener noreferrer"
+           class="group block bg-iceBg hover:bg-skyMist/70 rounded-2xl p-4 border border-skyBorder transition-all">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="w-11 h-11 rounded-xl bg-white border border-skyBorder flex items-center justify-center text-2xl shrink-0">
+              ${v.emoji}
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-bold text-navy border border-skyBorder">${v.tag}</span>
+          </div>
+          <h4 class="font-bold text-sm text-navy group-hover:underline">${v.title}</h4>
+          <p class="text-xs text-slateBlue mt-1 leading-relaxed">${v.reason}</p>
+        </a>
+      `).join('');
+    }
+
+    // 主打歌測驗
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (quizAnswers.length >= SITE_DATA.quizQuestions.length) {
+        const counts = { bluehour: 0, lovesong: 0, dejavu: 0 };
+        quizAnswers.forEach(t => counts[t] = (counts[t] || 0) + 1);
+        const topType = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+        const res = SITE_DATA.quizResults[topType];
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 border-2 border-ocean/60 text-center space-y-2.5">
+            <div class="text-4xl">${res.emoji}</div>
+            <p class="text-xs font-bold text-slateBlue">你的 MOA 專屬命定主打歌是</p>
+            <h4 class="text-xl font-black text-navy">${res.song}</h4>
+            <p class="text-xs text-slateBlue leading-relaxed max-w-md mx-auto">${res.desc}</p>
+            <div class="pt-2">
+              <button onclick="resetQuiz()" class="px-4 py-1.5 rounded-full bg-skyMain hover:bg-ocean text-xs font-black text-navy transition-colors">
+                重新測驗一次
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const qIdx = quizAnswers.length;
+      const currentQ = SITE_DATA.quizQuestions[qIdx];
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-skyBorder space-y-3">
+          <div class="flex items-center justify-between text-xs font-bold text-slateBlue">
+            <span>問題 ${qIdx + 1} / ${SITE_DATA.quizQuestions.length}</span>
+            <span>點擊選項自動下一題</span>
+          </div>
+          <h4 class="font-bold text-sm text-navy">${currentQ.q}</h4>
+          <div class="space-y-2">
+            ${currentQ.options.map(opt => `
+              <button onclick="answerQuiz('${opt.type}')"
+                class="w-full text-left px-4 py-2.5 rounded-xl bg-iceBg hover:bg-skyMain border border-skyBorder text-xs font-bold text-navy transition-colors">
+                • ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(type) { quizAnswers.push(type); renderQuiz(); }
+    function resetQuiz() { quizAnswers = []; renderQuiz(); }
+
+    // 應援跑場
+    function renderEventsTimeline() {
+      document.getElementById('events-timeline').innerHTML = SITE_DATA.eventsTimeline.map(ev => `
+        <div class="relative">
+          <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-skyMain border-2 border-navy"></span>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="font-display font-bold text-xs text-navy bg-skyMist px-2.5 py-0.5 rounded-full border border-skyBorder">${ev.date}</span>
+            <span class="text-[11px] font-bold text-slateBlue">#${ev.tag}</span>
+          </div>
+          <h4 class="font-bold text-sm text-navy">${ev.title}</h4>
+          <p class="text-xs text-slateBlue mt-0.5 flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-500"></i>
+            ${ev.place}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function getAllSupportItems() {
+      try {
+        const custom = JSON.parse(localStorage.getItem('txt_moa_custom_support_items') || '[]');
+        return [...custom, ...SITE_DATA.defaultSupportItems];
+      } catch {
+        return SITE_DATA.defaultSupportItems;
+      }
+    }
+
+    function toggleAddEventForm() {
+      document.getElementById('add-support-form').classList.toggle('hidden');
+    }
+
+    function addCustomSupportItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('sup-name').value.trim();
+      const station = document.getElementById('sup-station').value.trim();
+      const time = document.getElementById('sup-time').value.trim();
+      const place = document.getElementById('sup-place').value.trim();
+      const condition = document.getElementById('sup-condition').value.trim() || '自由領取／現場打卡';
+      if (!name || !station || !time || !place) return;
+
+      const custom = JSON.parse(localStorage.getItem('txt_moa_custom_support_items') || '[]');
+      custom.unshift({ id: 'custom-sup-' + Date.now(), name, station, time, place, condition, isCustom: true });
+      localStorage.setItem('txt_moa_custom_support_items', JSON.stringify(custom));
+
+      e.target.reset();
+      document.getElementById('add-support-form').classList.add('hidden');
+      renderSupportChecklist();
+      lucide.createIcons();
+    }
+
+    function deleteCustomSupportItem(id) {
+      const custom = JSON.parse(localStorage.getItem('txt_moa_custom_support_items') || '[]');
+      localStorage.setItem('txt_moa_custom_support_items', JSON.stringify(custom.filter(item => item.id !== id)));
+      renderSupportChecklist();
+      lucide.createIcons();
+    }
+
+    function getCheckedSupport() {
+      try { return JSON.parse(localStorage.getItem('txt_moa_support_checked') || '{}'); }
+      catch { return {}; }
+    }
+
+    function toggleSupportItem(id) {
+      const state = getCheckedSupport();
+      state[id] = !state[id];
+      localStorage.setItem('txt_moa_support_checked', JSON.stringify(state));
+      renderSupportChecklist();
+      lucide.createIcons();
+    }
+
+    function renderSupportChecklist() {
+      const items = getAllSupportItems();
+      const state = getCheckedSupport();
+      const checkedCount = items.filter(i => state[i.id]).length;
+      document.getElementById('support-progress-badge').textContent = `已領取 ${checkedCount} / ${items.length} 項`;
+
+      document.getElementById('support-checklist').innerHTML = items.map(item => {
+        const isChecked = !!state[item.id];
+        return `
+          <div onclick="toggleSupportItem('${item.id}')"
+               class="cursor-pointer rounded-2xl p-4 border transition-all flex items-start gap-3.5 ${
+                 isChecked ? 'bg-iceBg/60 border-skyBorder opacity-70' : 'bg-white border-skyBorder hover:border-ocean shadow-card'
+               }">
+            <div class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
+              isChecked ? 'bg-skyMain border-navy text-navy' : 'border-sky-300 bg-white'
+            }">
+              ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${item.isCustom ? '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-black">自訂生咖/應援</span>' : ''}
+                  <h4 class="font-bold text-sm text-navy ${isChecked ? 'line-through' : ''}">${escapeHtml(item.name)}</h4>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-sky-800 bg-skyMist px-2 py-0.5 rounded-full">${escapeHtml(item.station)}</span>
+                  ${item.isCustom ? `
+                    <button onclick="event.stopPropagation(); deleteCustomSupportItem('${item.id}')" title="刪除此自訂行程"
+                            class="p-1 rounded-full text-slateBlue hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              <div class="mt-1.5 space-y-0.5 text-xs text-slateBlue">
+                <p>⏰ 時間：${escapeHtml(item.time)} ｜ 📍 地點：${escapeHtml(item.place)}</p>
+                <p>🎫 條件：${escapeHtml(item.condition)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 小卡圖鑑（純讀取 images/pc-*.jpg）
+    function getPhotocardStates() {
+      try {
+        return JSON.parse(localStorage.getItem('txt_moa_photocards_status_v2') || '{"pc-yj-1":"owned","pc-sb-2":"owned","pc-bg-1":"wishlist","pc-th-2":"owned","pc-hk-3":"trade"}');
+      } catch { return {}; }
+    }
+
+    function cyclePhotocardStatus(id) {
+      const order = ['none', 'owned', 'wishlist', 'trade'];
+      const states = getPhotocardStates();
+      const current = states[id] || 'none';
+      states[id] = order[(order.indexOf(current) + 1) % order.length];
+      localStorage.setItem('txt_moa_photocards_status_v2', JSON.stringify(states));
+      renderPhotocards();
+    }
+
+    function filterPcMember(memberKey) { currentPcMember = memberKey; renderPhotocards(); }
+    function filterPhotocards(filter) { currentPcFilter = filter; renderPhotocards(); }
+
+    function renderPhotocards() {
+      const states = getPhotocardStates();
+      const total = SITE_DATA.photocards.length;
+      const ownedCount = SITE_DATA.photocards.filter(pc => states[pc.id] === 'owned').length;
+
+      document.getElementById('pc-progress-text').textContent = `${ownedCount} / ${total}`;
+      document.getElementById('pc-progress-bar').style.width = `${Math.round((ownedCount / total) * 100)}%`;
+
+      document.querySelectorAll('.pc-member-btn').forEach(btn => {
+        if (btn.dataset.pcmember === currentPcMember) {
+          btn.classList.add('bg-navy', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-iceBg', 'text-slateBlue');
+        } else {
+          btn.classList.remove('bg-navy', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-iceBg', 'text-slateBlue');
+        }
+      });
+
+      document.querySelectorAll('.pc-filter-btn').forEach(btn => {
+        if (btn.dataset.pcfilter === currentPcFilter) {
+          btn.classList.add('bg-skyMain', 'text-navy', 'shadow-sm');
+          btn.classList.remove('bg-iceBg', 'text-slateBlue');
+        } else {
+          btn.classList.remove('bg-skyMain', 'text-navy', 'shadow-sm');
+          btn.classList.add('bg-iceBg', 'text-slateBlue');
+        }
+      });
+
+      const statusBadgeMap = {
+        none: { text: '點擊標記', cls: 'bg-white/90 text-slateBlue' },
+        owned: { text: '🩵 已擁有', cls: 'bg-skyMain text-navy' },
+        wishlist: { text: '💜 徵收中', cls: 'bg-purple-100 text-purple-800' },
+        trade: { text: '💚 可交換', cls: 'bg-emerald-100 text-emerald-800' }
+      };
+
+      const filtered = SITE_DATA.photocards.filter(pc => {
+        const st = states[pc.id] || 'none';
+        return (currentPcMember === 'all' || pc.memberKey === currentPcMember) &&
+               (currentPcFilter === 'all' || st === currentPcFilter);
+      });
+
+      const grid = document.getElementById('photocards-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slateBlue bg-white rounded-2xl border border-skyBorder">目前這個篩選條件下還沒有小卡紀錄喔～</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(pc => {
+        const st = states[pc.id] || 'none';
+        const badge = statusBadgeMap[st];
+        return `
+          <div onclick="cyclePhotocardStatus('${pc.id}')" class="polaroid cursor-pointer select-none flex flex-col justify-between group">
+            <div class="w-full aspect-[3/4] rounded-xl bg-gradient-to-br ${pc.bg} relative overflow-hidden border border-skyBorder/60">
+              <img src="${pc.img}" alt="${pc.title}"
+                   onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                   class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <div class="hidden w-full h-full flex flex-col items-center justify-center p-2 text-center">
+                <span class="text-4xl mb-1.5">${pc.emoji}</span>
+                <span class="text-[10px] font-black text-navy/80">${pc.memberName}</span>
+              </div>
+              <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-black shadow-sm ${badge.cls}">
+                ${badge.text}
+              </span>
+            </div>
+            <div class="pt-2 text-center">
+              <p class="text-[10px] font-bold text-sky-700">${pc.memberName}</p>
+              <p class="text-xs font-black text-navy leading-snug mt-0.5 line-clamp-2">${pc.title}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // MOA 足跡留言牆
+    function getGuestbookNotes() {
+      try {
+        const saved = localStorage.getItem('txt_moa_guestbook_notes');
+        return saved ? JSON.parse(saved) : SITE_DATA.defaultNotes;
+      } catch { return SITE_DATA.defaultNotes; }
+    }
+
+    function addGuestbookNote(e) {
+      e.preventDefault();
+      const author = document.getElementById('note-author').value.trim();
+      const color = document.getElementById('note-color').value;
+      const content = document.getElementById('note-content').value.trim();
+      if (!author || !content) return;
+
+      const notes = getGuestbookNotes();
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, '/');
+      notes.unshift({ id: Date.now(), author, color, content, date: today });
+      localStorage.setItem('txt_moa_guestbook_notes', JSON.stringify(notes));
+
+      document.getElementById('note-author').value = '';
+      document.getElementById('note-content').value = '';
+      renderGuestbook();
+    }
+
+    function renderGuestbook() {
+      const notes = getGuestbookNotes();
+      document.getElementById('guestbook-grid').innerHTML = notes.map(n => `
+        <div class="${n.color} rounded-2xl p-4 border border-skyBorder shadow-card flex flex-col justify-between">
+          <p class="text-xs text-navy leading-relaxed mb-3">「${escapeHtml(n.content)}」</p>
+          <div class="flex items-center justify-between text-[11px] text-slateBlue border-t border-skyBorder/70 pt-2">
+            <span class="font-bold text-navy">✍️ ${escapeHtml(n.author)}</span>
+            <span class="font-display">${n.date}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
